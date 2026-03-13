@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能旅行规划助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #D4F1F9 0%, #A0E7E5 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #2C5F7A;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2C5F7A;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #A0E7E5;
+        }
+
+        .submit-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #2C5F7A 0%, #1A8599 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .reset-btn {
+            grid-column: 1 / -1;
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #E0E0E0;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendations-section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #2C5F7A;
+            margin-bottom: 20px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .destination-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #2C5F7A;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .card-btn {
+            background: #2C5F7A;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .card-btn:hover {
+            background: #1A8599;
+        }
+
+        .itinerary-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .itinerary-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-itinerary {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .day-itinerary:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .day-title {
+            font-size: 1.3rem;
+            color: #2C5F7A;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .day-title::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #A0E7E5;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .time-slot {
+            margin-bottom: 15px;
+        }
+
+        .time-slot h4 {
+            font-size: 1rem;
+            color: #1A8599;
+            margin-bottom: 8px;
+        }
+
+        .activity {
+            margin-bottom: 5px;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .activity::before {
+            content: '•';
+            color: #A0E7E5;
+            position: absolute;
+            left: 0;
+        }
+
+        .tip {
+            background: #F0F8FF;
+            padding: 10px;
+            border-left: 3px solid #A0E7E5;
+            margin: 10px 0;
+            font-style: italic;
+            color: #2C5F7A;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section,
+            .itinerary-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>智能旅行规划助手</h1>
+            <p>根据您的偏好，为您推荐最适合的旅行目的地和详细行程</p>
+        </header>
+
+        <section class="form-section">
+            <h2>旅行偏好</h2>
+            <form id="travelForm" class="form-grid">
+                <div class="form-group">
+                    <label for="startDate">出行时间 <span style="color: red;">*</span></label>
+                    <input type="date" id="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">结束时间 <span style="color: red;">*</span></label>
+                    <input type="date" id="endDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget">预算范围 <span style="color: red;">*</span></label>
+                    <select id="budget" required>
+                        <option value="">请选择</option>
+                        <option value="low">人均3000元以下</option>
+                        <option value="medium">人均3000-5000元</option>
+                        <option value="high">人均5000-8000元</option>
+                        <option value="premium">人均8000元以上</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="travelers">同行人员</label>
+                    <select id="travelers">
+                        <option value="">请选择</option>
+                        <option value="couple">情侣</option>
+                        <option value="family">家庭</option>
+                        <option value="friends">朋友</option>
+                        <option value="solo">独自</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="style">旅行风格</label>
+                    <select id="style">
+                        <option value="">请选择</option>
+                        <option value="leisure">悠闲度假</option>
+                        <option value="culture">历史文化</option>
+                        <option value="food">美食探店</option>
+                        <option value="adventure">冒险户外</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transport">出行方式</label>
+                    <select id="transport">
+                        <option value="">请选择</option>
+                        <option value="self-drive">自驾</option>
+                        <option value="public">公共交通</option>
+                        <option value="flight">飞机</option>
+                        <option value="train">火车</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="departure">出发地点</label>
+                    <input type="text" id="departure" placeholder="例如：北京">
+                </div>
+                <button type="button" class="submit-btn" onclick="handleGenerateRecommendations()">生成推荐</button>
+                <button type="button" class="reset-btn" onclick="resetForm()">重置</button>
+            </form>
+        </section>
+
+        <section class="recommendations-section">
+            <h2>目的地推荐</h2>
+            <div class="cards-container" id="recommendations">
+                <!-- 推荐卡片将通过JavaScript生成 -->
+            </div>
+        </section>
+
+        <section class="itinerary-section" id="itinerary">
+            <h2>详细行程规划</h2>
+            <div id="itineraryContent">
+                <!-- 行程内容将通过JavaScript生成 -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 存储推荐结果
+        let currentRecommendations = [];
+        
+        // 目的地数据（作为fallback使用）
+        const fallbackDestinations = [
+            {
+                id: 1,
+                name: "杭州",
+                image: "https://images.unsplash.com/photo-1544816155-91a97c19e557?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "杭州以西湖美景闻名，适合悠闲度假和文化探索。这里有美丽的自然风光、丰富的历史文化和美味的杭帮菜。",
+                style: ["leisure", "culture", "food"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["西湖景区游览", "断桥残雪"],
+                            afternoon: ["灵隐寺", "飞来峰"],
+                            evening: ["河坊街", "南宋御街"],
+                            restaurant: "楼外楼（西湖店）"
+                        },
+                        tip: "西湖景区较大，建议租自行车游览，节省时间和体力。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["西溪湿地"],
+                            afternoon: ["宋城"],
+                            evening: ["钱塘江夜游"],
+                            restaurant: "知味观（总店）"
+                        },
+                        tip: "宋城的《宋城千古情》演出非常值得观看，建议提前购票。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["龙井村", "九溪烟树"],
+                            afternoon: ["六和塔"],
+                            evening: ["湖滨步行街"],
+                            restaurant: "新白鹿（湖滨店）"
+                        },
+                        tip: "龙井村可以品尝正宗的西湖龙井，记得适量购买。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "成都",
+                image: "https://images.unsplash.com/photo-1585951237318-9ea5e175b9d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "成都以美食和悠闲的生活方式著称，是美食爱好者的天堂。同时，这里还有丰富的历史文化和自然景观。",
+                style: ["food", "leisure", "culture"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["武侯祠", "锦里"],
+                            afternoon: ["杜甫草堂"],
+                            evening: ["春熙路", "太古里"],
+                            restaurant: "龙抄手（春熙路店）"
+                        },
+                        tip: "锦里的小吃种类繁多，但建议适量品尝，留出肚子尝试其他美食。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["大熊猫繁育研究基地"],
+                            afternoon: ["青羊宫"],
+                            evening: ["宽窄巷子"],
+                            restaurant: "火锅（如海底捞或大龙燚）"
+                        },
+                        tip: "大熊猫基地建议上午参观，此时熊猫最活跃。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["都江堰"],
+                            afternoon: ["青城山"],
+                            evening: ["琴台路"],
+                            restaurant: "川菜馆（如陈麻婆豆腐）"
+                        },
+                        tip: "都江堰和青城山可以安排一天，建议早出发，交通时间较长。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "丽江",
+                image: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "丽江是一个充满民族风情的古城，适合悠闲度假和文化体验。这里有美丽的自然风光和独特的纳西族文化。",
+                style: ["leisure", "culture", "adventure"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["丽江古城"],
+                            afternoon: ["黑龙潭公园"],
+                            evening: ["四方街"],
+                            restaurant: "纳西族特色餐厅"
+                        },
+                        tip: "丽江古城的石板路较多，建议穿舒适的鞋子。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["玉龙雪山"],
+                            afternoon: ["蓝月谷"],
+                            evening: ["束河古镇"],
+                            restaurant: "雪山脚下的特色餐厅"
+                        },
+                        tip: "玉龙雪山海拔较高，建议携带氧气瓶和保暖衣物。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["拉市海"],
+                            afternoon: ["茶马古道"],
+                            evening: ["丽江古城夜景"],
+                            restaurant: "丽江特色火塘"
+                        },
+                        tip: "拉市海可以选择骑马或划船，体验茶马古道的文化。"
+                    }
+                ]
+            }
+        ];
+
+        // 扩展目的地数据库
+        const destinationsDatabase = [
+            {
+                id: 1,
+                name: "杭州",
+                image: "https://images.unsplash.com/photo-1544816155-91a97c19e557?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "杭州以西湖美景闻名，适合悠闲度假和文化探索。这里有美丽的自然风光、丰富的历史文化和美味的杭帮菜。",
+                style: ["leisure", "culture", "food"],
+                budget: ["medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["西湖景区游览", "断桥残雪"],
+                            afternoon: ["灵隐寺", "飞来峰"],
+                            evening: ["河坊街", "南宋御街"],
+                            restaurant: "楼外楼（西湖店）"
+                        },
+                        tip: "西湖景区较大，建议租自行车游览，节省时间和体力。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["西溪湿地"],
+                            afternoon: ["宋城"],
+                            evening: ["钱塘江夜游"],
+                            restaurant: "知味观（总店）"
+                        },
+                        tip: "宋城的《宋城千古情》演出非常值得观看，建议提前购票。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["龙井村", "九溪烟树"],
+                            afternoon: ["六和塔"],
+                            evening: ["湖滨步行街"],
+                            restaurant: "新白鹿（湖滨店）"
+                        },
+                        tip: "龙井村可以品尝正宗的西湖龙井，记得适量购买。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "成都",
+                image: "https://images.unsplash.com/photo-1585951237318-9ea5e175b9d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "成都以美食和悠闲的生活方式著称，是美食爱好者的天堂。同时，这里还有丰富的历史文化和自然景观。",
+                style: ["food", "leisure", "culture"],
+                budget: ["low", "medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["武侯祠", "锦里"],
+                            afternoon: ["杜甫草堂"],
+                            evening: ["春熙路", "太古里"],
+                            restaurant: "龙抄手（春熙路店）"
+                        },
+                        tip: "锦里的小吃种类繁多，但建议适量品尝，留出肚子尝试其他美食。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["大熊猫繁育研究基地"],
+                            afternoon: ["青羊宫"],
+                            evening: ["宽窄巷子"],
+                            restaurant: "火锅（如海底捞或大龙燚）"
+                        },
+                        tip: "大熊猫基地建议上午参观，此时熊猫最活跃。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["都江堰"],
+                            afternoon: ["青城山"],
+                            evening: ["琴台路"],
+                            restaurant: "川菜馆（如陈麻婆豆腐）"
+                        },
+                        tip: "都江堰和青城山可以安排一天，建议早出发，交通时间较长。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "丽江",
+                image: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "丽江是一个充满民族风情的古城，适合悠闲度假和文化体验。这里有美丽的自然风光和独特的纳西族文化。",
+                style: ["leisure", "culture", "adventure"],
+                budget: ["medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["丽江古城"],
+                            afternoon: ["黑龙潭公园"],
+                            evening: ["四方街"],
+                            restaurant: "纳西族特色餐厅"
+                        },
+                        tip: "丽江古城的石板路较多，建议穿舒适的鞋子。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["玉龙雪山"],
+                            afternoon: ["蓝月谷"],
+                            evening: ["束河古镇"],
+                            restaurant: "雪山脚下的特色餐厅"
+                        },
+                        tip: "玉龙雪山海拔较高，建议携带氧气瓶和保暖衣物。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["拉市海"],
+                            afternoon: ["茶马古道"],
+                            evening: ["丽江古城夜景"],
+                            restaurant: "丽江特色火塘"
+                        },
+                        tip: "拉市海可以选择骑马或划船，体验茶马古道的文化。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                name: "厦门",
+                image: "https://images.unsplash.com/photo-1586816521536-f57c3a412030?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "厦门是一个美丽的海滨城市，适合悠闲度假和美食探索。这里有鼓浪屿、环岛路等著名景点。",
+                style: ["leisure", "food", "culture"],
+                budget: ["medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["鼓浪屿"],
+                            afternoon: ["菽庄花园", "日光岩"],
+                            evening: ["中山路步行街"],
+                            restaurant: "厦门海鲜大排档"
+                        },
+                        tip: "鼓浪屿建议步行游览，感受小岛的悠闲氛围。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["环岛路骑行"],
+                            afternoon: ["曾厝垵"],
+                            evening: ["沙坡尾"],
+                            restaurant: "曾厝垵美食街"
+                        },
+                        tip: "环岛路骑行可以租自行车，沿途风景优美。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["南普陀寺"],
+                            afternoon: ["厦门大学"],
+                            evening: ["演武大桥观景台"],
+                            restaurant: "厦大附近的海鲜餐厅"
+                        },
+                        tip: "厦门大学需要提前预约进入，建议提前安排。"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                name: "西安",
+                image: "https://images.unsplash.com/photo-1583842159897-cdc642404c31?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "西安是一座历史悠久的古都，适合历史文化爱好者。这里有兵马俑、古城墙等众多历史遗迹。",
+                style: ["culture", "food"],
+                budget: ["low", "medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["兵马俑"],
+                            afternoon: ["华清宫"],
+                            evening: ["大唐不夜城"],
+                            restaurant: "西安回民街"
+                        },
+                        tip: "兵马俑建议请导游讲解，了解更多历史背景。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["西安古城墙"],
+                            afternoon: ["陕西历史博物馆"],
+                            evening: ["钟鼓楼"],
+                            restaurant: "西安特色小吃"
+                        },
+                        tip: "陕西历史博物馆需要提前预约，建议早上参观。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["大雁塔"],
+                            afternoon: ["小雁塔"],
+                            evening: ["永兴坊"],
+                            restaurant: "永兴坊美食街"
+                        },
+                        tip: "大雁塔北广场有音乐喷泉表演，建议晚上观看。"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                name: "香格里拉",
+                image: "https://images.unsplash.com/photo-1552634688-e14f6841b486?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "香格里拉是一个充满神秘色彩的地方，适合冒险户外和文化体验。这里有壮丽的自然风光和独特的藏族文化。",
+                style: ["adventure", "culture", "leisure"],
+                budget: ["medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["独克宗古城"],
+                            afternoon: ["普达措国家公园"],
+                            evening: ["藏民家访"],
+                            restaurant: "藏族特色餐厅"
+                        },
+                        tip: "香格里拉海拔较高，建议适应一天再进行剧烈活动。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["松赞林寺"],
+                            afternoon: ["纳帕海"],
+                            evening: ["独克宗古城夜景"],
+                            restaurant: "藏式火锅"
+                        },
+                        tip: "松赞林寺是云南最大的藏传佛教寺院，建议请导游讲解。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["白水台"],
+                            afternoon: ["虎跳峡"],
+                            evening: ["返回香格里拉"],
+                            restaurant: "当地特色餐厅"
+                        },
+                        tip: "虎跳峡徒步需要一定体力，建议穿着舒适的运动鞋。"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                name: "三亚",
+                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "三亚是中国著名的海滨度假城市，拥有美丽的海滩和温暖的气候，适合悠闲度假和水上活动。",
+                style: ["leisure", "adventure"],
+                budget: ["medium", "high", "premium"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["亚龙湾海滩", "沙滩漫步"],
+                            afternoon: ["潜水体验", "海上娱乐"],
+                            evening: ["三亚湾日落", "海鲜晚餐"],
+                            restaurant: "三亚海鲜广场"
+                        },
+                        tip: "建议携带防晒用品和泳衣，充分享受海滩时光。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["蜈支洲岛", "岛上游览"],
+                            afternoon: ["热带天堂森林公园"],
+                            evening: ["鹿回头山顶公园", "城市夜景"],
+                            restaurant: "三亚特色餐厅"
+                        },
+                        tip: "蜈支洲岛建议早上去，人少景美。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["南山文化旅游区", "南海观音"],
+                            afternoon: ["天涯海角"],
+                            evening: ["免税店购物", "晚餐"],
+                            restaurant: "三亚特色餐厅"
+                        },
+                        tip: "南山文化旅游区较大，建议预留充足时间。"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                name: "北京",
+                image: "https://images.unsplash.com/photo-1584824486516-055b11847f19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "北京是中国的首都，拥有丰富的历史文化遗产和现代化的城市景观，适合文化探索和美食体验。",
+                style: ["culture", "food", "leisure"],
+                budget: ["medium", "high"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["天安门广场", "故宫"],
+                            afternoon: ["景山公园", "北海公园"],
+                            evening: ["王府井步行街", "晚餐"],
+                            restaurant: "北京烤鸭店"
+                        },
+                        tip: "故宫建议提前网上购票，避开人流高峰。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["八达岭长城"],
+                            afternoon: ["颐和园"],
+                            evening: ["鸟巢", "水立方"],
+                            restaurant: "老北京炸酱面"
+                        },
+                        tip: "八达岭长城建议早上去，避免下午人多。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["圆明园", "清华大学"],
+                            afternoon: ["雍和宫", "国子监"],
+                            evening: ["南锣鼓巷", "什刹海"],
+                            restaurant: "北京特色小吃"
+                        },
+                        tip: "南锣鼓巷和什刹海晚上比较热闹，适合夜游。"
+                    }
+                ]
+            },
+            {
+                id: 9,
+                name: "上海",
+                image: "https://images.unsplash.com/photo-1544037803-fd4d6b2c247f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "上海是中国的经济中心，融合了现代与传统，拥有外滩、陆家嘴等标志性景观，适合都市探索和美食体验。",
+                style: ["leisure", "food", "culture"],
+                budget: ["medium", "high", "premium"],
+                itinerary: [
+                    {
+                        day: "第一天",
+                        activities: {
+                            morning: ["外滩", "南京路步行街"],
+                            afternoon: ["豫园", "城隍庙"],
+                            evening: ["陆家嘴", "东方明珠"],
+                            restaurant: "上海本帮菜"
+                        },
+                        tip: "外滩建议晚上去，灯光效果最佳。"
+                    },
+                    {
+                        day: "第二天",
+                        activities: {
+                            morning: ["田子坊", "新天地"],
+                            afternoon: ["上海博物馆", "人民广场"],
+                            evening: ["静安寺", "南京西路"],
+                            restaurant: "上海特色小吃"
+                        },
+                        tip: "田子坊适合拍照，建议上午人少时去。"
+                    },
+                    {
+                        day: "第三天",
+                        activities: {
+                            morning: ["迪士尼乐园"],
+                            afternoon: ["迪士尼乐园"],
+                            evening: ["迪士尼乐园烟花表演"],
+                            restaurant: "迪士尼主题餐厅"
+                        },
+                        tip: "迪士尼建议早上去，避开人流高峰。"
+                    }
+                ]
+            }
+        ];
+
+        // 处理生成推荐的点击事件
+        function handleGenerateRecommendations() {
+            console.log('点击了生成推荐按钮');
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const budget = document.getElementById('budget').value;
+            const style = document.getElementById('style').value;
+            const departure = document.getElementById('departure').value;
+            const recommendationsContainer = document.getElementById('recommendations');
+            
+            // 表单验证
+            if (!startDate || !endDate || !budget) {
+                alert('请填写必填项：出行时间和预算范围');
+                return;
+            }
+            
+            // 验证结束日期不能早于开始日期
+            if (new Date(endDate) < new Date(startDate)) {
+                alert('结束时间不能早于开始时间');
+                return;
+            }
+            
+            // 显示加载状态
+            recommendationsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">正在生成推荐目的地...</div>';
+            
+            // 计算行程天数
+            const days = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 1;
+            
+            // 根据用户选项过滤目的地
+            let filteredDestinations = destinationsDatabase;
+            
+            // 按预算过滤
+            filteredDestinations = filteredDestinations.filter(dest => dest.budget.includes(budget));
+            
+            // 按旅行风格过滤
+            if (style) {
+                filteredDestinations = filteredDestinations.filter(dest => dest.style.includes(style));
+            }
+            
+            // 随机选择3个目的地
+            const shuffled = filteredDestinations.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 3);
+            
+            // 为每个目的地生成适合的行程
+            const recommendationsWithItinerary = selected.map(dest => {
+                // 生成简化的行程
+                const itinerary = generateSimpleItinerary(dest.name, days, departure);
+                return {
+                    ...dest,
+                    itinerary
+                };
+            });
+            
+            // 存储推荐结果
+            currentRecommendations = recommendationsWithItinerary;
+            
+            // 清空容器
+            recommendationsContainer.innerHTML = '';
+            
+            // 生成推荐卡片
+            recommendationsWithItinerary.forEach((dest, index) => {
+                const card = document.createElement('div');
+                card.className = 'destination-card';
+                card.innerHTML = `
+                    <div class="card-image" style="background-image: url('${dest.image}');"></div>
+                    <div class="card-content">
+                        <h3 class="card-title">${dest.name}</h3>
+                        <p class="card-description">${dest.description}</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">行程天数：${days}天</p>
+                        <button class="card-btn" onclick="showItinerary(${index})">查看详情</button>
+                    </div>
+                `;
+                recommendationsContainer.appendChild(card);
+            });
+            
+            console.log('推荐生成完成');
+        }
+        
+        // 生成简化的行程
+        function generateSimpleItinerary(cityName, days, departure) {
+            const itinerary = [];
+            
+            // 第一天：出发地到目的地
+            itinerary.push({
+                day: "第一天",
+                activities: {
+                    morning: departure ? [`从${departure}出发前往${cityName}`, `交通：根据距离选择合适的交通方式`] : [`前往${cityName}`, `交通：根据出发地选择合适的交通方式`],
+                    afternoon: [`抵达${cityName}`, `办理入住手续`, `稍作休息`],
+                    evening: [`市区初探`, `晚餐`],
+                    restaurant: `${cityName}特色餐厅`
+                },
+                tip: `建议选择上午的交通工具，以便下午有时间休息和熟悉环境。`,
+                source: `https://www.baidu.com/s?wd=${encodeURIComponent(cityName + '旅游攻略')}`
+            });
+            
+            // 中间天数：主要活动
+            for (let i = 2; i < days; i++) {
+                itinerary.push({
+                    day: `第${i}天`,
+                    activities: {
+                        morning: [`${cityName}著名景点游览`, `早餐品尝当地特色`],
+                        afternoon: [`文化体验活动`, `午餐推荐餐厅`],
+                        evening: [`夜景游览`, `晚餐推荐餐厅`],
+                        restaurant: `${cityName}特色餐厅`
+                    },
+                    tip: `在${cityName}旅游的第${i}天，建议提前规划行程，避开人流高峰。`,
+                    source: `https://www.baidu.com/s?wd=${encodeURIComponent(cityName + '旅游攻略')}`
+                });
+            }
+            
+            // 最后一天：返回出发地
+            if (days > 1) {
+                itinerary.push({
+                    day: `第${days}天`,
+                    activities: {
+                        morning: [`自由活动`, `购物`],
+                        afternoon: [`办理退房手续`, departure ? [`返回${departure}`] : [`返程`]],
+                        evening: departure ? [`抵达${departure}`] : [`返程`],
+                        restaurant: `根据行程安排`
+                    },
+                    tip: `预留充足的时间办理退房和返程手续，建议提前到达交通枢纽。`,
+                    source: `https://www.baidu.com/s?wd=${encodeURIComponent(cityName + '购物指南')}`
+                });
+            }
+            
+            return itinerary;
+        }
+        
+
+
+        // 显示详细行程
+        function showItinerary(destinationId) {
+            const destination = currentRecommendations[destinationId];
+            const itineraryContent = document.getElementById('itineraryContent');
+            const itinerarySection = document.getElementById('itinerary');
+            
+            // 清空容器
+            itineraryContent.innerHTML = '';
+            
+            // 生成行程内容
+            destination.itinerary.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day-itinerary';
+                dayElement.innerHTML = `
+                    <h3 class="day-title">${day.day}</h3>
+                    <div class="time-slot">
+                        <h4>上午</h4>
+                        ${day.activities.morning.map(activity => `<p class="activity">${activity}</p>`).join('')}
+                    </div>
+                    <div class="time-slot">
+                        <h4>下午</h4>
+                        ${day.activities.afternoon.map(activity => `<p class="activity">${activity}</p>`).join('')}
+                    </div>
+                    <div class="time-slot">
+                        <h4>晚上</h4>
+                        ${day.activities.evening.map(activity => `<p class="activity">${activity}</p>`).join('')}
+                    </div>
+                    <div class="time-slot">
+                        <h4>推荐餐厅</h4>
+                        <p class="activity">${day.activities.restaurant}</p>
+                    </div>
+                    <div class="tip">${day.tip}</div>
+                    <div style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                        <span>参考来源：</span>
+                        <a href="${day.source}" target="_blank" style="color: #2C5F7A; text-decoration: none;">百度搜索</a>
+                    </div>
+                `;
+                itineraryContent.appendChild(dayElement);
+            });
+            
+            // 显示行程部分
+            itinerarySection.classList.add('show');
+            
+            // 滚动到行程部分
+            itinerarySection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 重置表单
+        function resetForm() {
+            // 重置所有表单字段
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('budget').value = '';
+            document.getElementById('travelers').value = '';
+            document.getElementById('style').value = '';
+            document.getElementById('transport').value = '';
+            document.getElementById('departure').value = '';
+            
+            // 清空推荐结果
+            currentRecommendations = [];
+            
+            // 清空推荐卡片
+            document.getElementById('recommendations').innerHTML = '';
+            
+            // 隐藏行程规划部分
+            document.getElementById('itinerary').classList.remove('show');
+        }
+
+        // 页面加载时不生成默认推荐
+        window.onload = function() {
+            // 清空推荐容器
+            document.getElementById('recommendations').innerHTML = '';
+        };
+    </script>
+</body>
+</html>
